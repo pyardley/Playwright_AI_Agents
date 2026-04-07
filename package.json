@@ -1,0 +1,23 @@
+{
+  "name": "playwright-ai-agents-demo",
+  "version": "1.0.0",
+  "description": "Playwright Test Agents Demo - Planner, Generator & Healer with Claude",
+  "scripts": {
+    "dev:app": "npx http-server app -p 4000 -c-1 --cors",
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:headed": "npx playwright test --headed"
+  },
+  "keywords": [
+    "playwright",
+    "test-agents",
+    "ai",
+    "claude",
+    "e2e"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "http-server": "^14.1.1"
+  }
+}

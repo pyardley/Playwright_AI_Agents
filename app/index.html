@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App - Playwright AI Agents Demo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="todo-app" role="main" aria-label="Todo Application">
+      <header>
+        <h1>Todo List</h1>
+      </header>
+
+      <section class="input-section" aria-label="Add new todo">
+        <form id="todo-form" role="form" aria-label="New todo form">
+          <label for="todo-input" class="sr-only">What needs to be done?</label>
+          <input
+            type="text"
+            id="todo-input"
+            name="todo"
+            placeholder="What needs to be done?"
+            autocomplete="off"
+            aria-required="true"
+          />
+          <button type="submit" id="add-btn" aria-label="Add todo">Add</button>
+        </form>
+      </section>
+
+      <section class="filters" role="navigation" aria-label="Filter todos">
+        <button class="filter-btn active" data-filter="all" aria-pressed="true">
+          All
+        </button>
+        <button class="filter-btn" data-filter="active" aria-pressed="false">
+          Active
+        </button>
+        <button class="filter-btn" data-filter="completed" aria-pressed="false">
+          Completed
+        </button>
+      </section>
+
+      <section class="todo-list-section" aria-label="Todo items">
+        <ul id="todo-list" role="list" aria-label="Todos">
+          <!-- Todo items rendered here -->
+        </ul>
+      </section>
+
+      <footer class="todo-footer" aria-label="Todo summary">
+        <span id="todo-count" aria-live="polite">0 items left</span>
+        <button id="clear-completed" aria-label="Clear completed todos">
+          Clear Completed
+        </button>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        // --- State ---
+        let todos = JSON.parse(localStorage.getItem("todos") || "[]");
+        let currentFilter = "all";
+
+        // --- DOM refs ---
+        const form = document.getElementById("todo-form");
+        const input = document.getElementById("todo-input");
+        const list = document.getElementById("todo-list");
+        const countEl = document.getElementById("todo-count");
+        const clearBtn = document.getElementById("clear-completed");
+        const filterBtns = document.querySelectorAll(".filter-btn");
+
+        // --- Persist ---
+        function save() {
+          localStorage.setItem("todos", JSON.stringify(todos));
+        }
+
+        // --- Render ---
+        function render() {
+          const filtered = todos.filter((t) => {
+            if (currentFilter === "active") return !t.completed;
+            if (currentFilter === "completed") return t.completed;
+            return true;
+          });
+
+          list.innerHTML = "";
+          filtered.forEach((todo) => {
+            const li = document.createElement("li");
+            li.className = "todo-item" + (todo.completed ? " completed" : "");
+            li.dataset.id = todo.id;
+            li.setAttribute("role", "listitem");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = todo.completed;
+            checkbox.className = "todo-checkbox";
+            checkbox.setAttribute(
+              "aria-label",
+              `Mark "${todo.text}" as ${todo.completed ? "incomplete" : "complete"}`,
+            );
+            checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+            const span = document.createElement("span");
+            span.className = "todo-text";
+            span.textContent = todo.text;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "×";
+            deleteBtn.setAttribute("aria-label", `Delete "${todo.text}"`);
+            deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+            list.appendChild(li);
+          });
+
+          const activeCount = todos.filter((t) => !t.completed).length;
+          countEl.textContent = `${activeCount} item${activeCount !== 1 ? "s" : ""} left`;
+
+          clearBtn.style.display = todos.some((t) => t.completed)
+            ? "inline-block"
+            : "none";
+
+          filterBtns.forEach((btn) => {
+            const isActive = btn.dataset.filter === currentFilter;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-pressed", String(isActive));
+          });
+        }
+
+        // --- Actions ---
+        function addTodo(text) {
+          const trimmed = text.trim();
+          if (!trimmed) return;
+          todos.push({
+            id: Date.now().toString(),
+            text: trimmed,
+            completed: false,
+          });
+          save();
+          render();
+        }
+
+        function toggleTodo(id) {
+          const todo = todos.find((t) => t.id === id);
+          if (todo) {
+            todo.completed = !todo.completed;
+            save();
+            render();
+          }
+        }
+
+        function deleteTodo(id) {
+          todos = todos.filter((t) => t.id !== id);
+          save();
+          render();
+        }
+
+        function clearCompleted() {
+          todos = todos.filter((t) => !t.completed);
+          save();
+          render();
+        }
+
+        function setFilter(filter) {
+          currentFilter = filter;
+          render();
+        }
+
+        // --- Events ---
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          addTodo(input.value);
+          input.value = "";
+          input.focus();
+        });
+
+        clearBtn.addEventListener("click", clearCompleted);
+
+        filterBtns.forEach((btn) => {
+          btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+        });
+
+        // --- Init ---
+        render();
+      })();
+    </script>
+  </body>
+</html>
