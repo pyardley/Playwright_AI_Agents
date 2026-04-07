@@ -14,7 +14,7 @@ playwright-ai-agents-demo/
 ├── tests/                # Generated Playwright tests + seed
 │   ├── seed.spec.ts      # Environment setup (clears state)
 │   └── (generated tests go here)
-├── .github/              # Agent definitions (created by init-agents)
+├── .claude/agents/       # Agent definitions (created by init-agents --loop=claude)
 ├── playwright.config.ts  # Playwright configuration
 ├── package.json
 └── README.md             # This file
@@ -48,7 +48,7 @@ npx playwright install
 npx playwright init-agents --loop=claude
 ```
 
-This creates agent definitions in `.github/` with instructions for the planner, generator, and healer agents optimized for Claude.
+This creates agent definitions in `.claude/agents/` with instructions for the planner, generator, and healer agents optimized for Claude.
 
 ### 4. Verify the App Works
 
@@ -317,7 +317,7 @@ The `webServer` config in `playwright.config.ts` automatically starts the server
 Ensure you have Playwright v1.56+: `npx playwright --version`
 
 **Agents not responding in IDE**
-Make sure your AI assistant supports custom agents/MCP tools. Check `.github/` for the generated agent definition files.
+Make sure your AI assistant supports custom agents/MCP tools. Check `.claude/agents/` for the generated agent definition files.
 
 ---
 
